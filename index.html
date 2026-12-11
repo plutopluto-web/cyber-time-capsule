@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#04060b" />
+<title>CYBER TIME CAPSULE · 2026</title>
+<meta name="description" content="一枚封存了 2026 的透明粒子胶囊。用手势打开它。" />
+<link rel="stylesheet" href="./css/style.css" />
+<link rel="preload" href="./vendor/fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin />
+</head>
+<body>
+
+<canvas id="scene"></canvas>
+
+<!-- 画面质感：暗角 + 极细颗粒 -->
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- 标题 -->
+<header class="brand" id="brand">
+  <h1 class="brand-en">Time Capsule</h1>
+  <div class="brand-sub"><span class="brand-rule"></span>2026 Limited Edition<span class="brand-rule"></span></div>
+</header>
+
+<!-- 底部手势提示 -->
+<div class="hint" id="hint">
+  <span class="hint-dot"></span>
+  <span id="hint-text">张开手掌，让胶囊散开</span>
+  <span class="hint-sep"></span>
+  <span class="hint-alt" id="hint-alt">或点击画面</span>
+</div>
+
+<!-- 右上角控制 -->
+<div class="controls" id="controls">
+  <button class="ctl" id="btn-camera" title="开启手势" aria-label="开启手势">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1-1.6A1.5 1.5 0 0 1 10 3.7h4a1.5 1.5 0 0 1 1.3.7l1 1.6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.4" r="3.4"/></svg>
+    <span class="ctl-label">手势</span>
+  </button>
+  <button class="ctl" id="btn-music" title="背景音乐" aria-label="背景音乐">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6.8l9-2v10.4"/><circle cx="6.6" cy="18" r="2.4"/><circle cx="15.6" cy="16" r="2.4"/></svg>
+  </button>
+</div>
+
+<!-- 摄像头预览 -->
+<div class="cam-panel" id="cam-panel" hidden>
+  <div class="cam-frame">
+    <video id="webcam" playsinline muted></video>
+    <canvas id="cam-preview"></canvas>
+  </div>
+  <div class="cam-meta">
+    <span class="cam-dot" id="cam-dot"></span>
+    <span class="cam-label">HAND TRACKING</span>
+    <span class="cam-status" id="cam-status">未开启</span>
+  </div>
+</div>
+
+<!-- 指尖光标 -->
+<div class="finger-cursor" id="finger-cursor" hidden>
+  <span class="ring"></span>
+  <span class="core"></span>
+</div>
+
+<!-- 阅读层 -->
+<div class="reader" id="reader" aria-hidden="true">
+  <div class="reader-scrim" id="reader-scrim"></div>
+  <div class="reader-inner">
+    <div class="reader-card" id="reader-card" tabindex="-1"></div>
+    <button class="reader-close" id="reader-close">
+      <span>返回记忆空间</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- 隐藏声音播放器 -->
+<div class="secret-player" id="secret-player" hidden>
+  <div class="sp-title" id="sp-title">一段偷偷留下的声音</div>
+  <div class="sp-sub">SECRET VOICE · 只给你听</div>
+  <div class="sp-row">
+    <button class="sp-play" id="sp-play" aria-label="播放">
+      <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+      <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h2.4v14H9zM14.6 5H17v14h-2.4z"/></svg>
+    </button>
+    <div class="sp-wave" id="sp-wave"></div>
+    <span class="sp-time" id="sp-time">00:00</span>
+  </div>
+  <div class="sp-hint">戴上耳机，声音会更近一点。</div>
+  <button class="sp-close" id="sp-close">收好 · 返回</button>
+</div>
+
+<!-- 开场 -->
+<div class="veil" id="veil">
+  <div class="veil-inner">
+    <div class="veil-eyebrow">A GIFT SEALED FOR 2026</div>
+    <h1 class="veil-title"><span class="line">CYBER</span><span class="line">TIME CAPSULE</span></h1>
+    <div class="veil-edition">2026 LIMITED EDITION</div>
+    <div class="veil-line"></div>
+    <div class="veil-for">FOR <span id="veil-name">你</span></div>
+    <button class="veil-enter" id="btn-enter">
+      <span>开启胶囊</span>
+      <em>ENTER</em>
+    </button>
+    <p class="veil-note">建议开启摄像头，用手势打开它 · 画面仅在本机处理</p>
+  </div>
+  <div class="veil-foot">A SMALL UNIVERSE, SEALED FOR YOU.</div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="boot" id="boot">
+  <div class="boot-ring"></div>
+  <div class="boot-text">ASSEMBLING PARTICLES</div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/core/three.module.js",
+    "three/addons/": "./vendor/three/addons/"
+  }
+}
+</script>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
